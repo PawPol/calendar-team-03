@@ -1,25 +1,18 @@
-# Event Calendar
+# Plans with Friends
 
-Build a product for a client who wants relevant events. A user can tell the calendar what they like, set attendance and availability constraints, rate a suggestion, and add events to an agenda.
+A calendar for making plans with friends. Everyone who joins the same **room code** sees each other's saved events under **Friends' calendars**. Each teammate builds one card in the **Student workshop** that uses those friends' plans:
 
-## Open this starter from Slack
+| Card (starter name) | What we're building | Feature ID | File |
+| --- | --- | --- | --- |
+| My event suggestion | **Who's going**: friends' plans first, "· 2 friends going" | `first-choice` | `src/features/first-choice.mjs` |
+| My short visit | **We're all free**: hide events that clash with a friend's plan | `short-visit` | `src/features/short-visit.mjs` |
+| My online plan | **Pick for a friend**: events like friends' picks that nobody saved yet, "· 1 friend might like this" | `online-plan` | `src/features/online-plan.mjs` |
 
-1. Sign in to GitHub with your own school-approved account and open the starter link from Slack.
-2. Partner A selects **Use this template → Create a new repository** and creates one **public** repository for the pair or trio. Teammates watch the setup. Partner A shares the team repo link and invites every teammate through **Settings → Collaborators**. Each teammate accepts with their own account.
-3. On Day 1, each student opens **Code → Local → HTTPS** in the **team repository** and copies its clone URL. In Terminal, replace the example URL and folder name with your team’s values.
+The app uses no outside service and no keys. Everyone sees the same fictional **Classroom sample** events (the week of January 11, 2027), so two friends always see the same list.
 
-   ```sh
-   git clone https://github.com/TEAM-OWNER/TEAM-REPO.git
-   cd TEAM-REPO
-   ```
+## Run it on your laptop
 
-4. Run the starter locally. Each student creates an individual branch such as `day-1/fern-first-change` and uses approved Claude Code (`claude`) or the GitHub Copilot CLI backup (`copilot`) to make one visible change. Open the pull request against your **team repository’s `main`**. Have a teammate review your diff and run the branch locally or open its Vercel preview when available, then merge.
-
-In your Build Log, save the team repository link and your own pull request. Add the deployed app link on Day 2.
-
-## Run on your own laptop
-
-Install Node.js 24 LTS, open the folder containing this README in Terminal, then run:
+Install Node.js 24, open this folder in Terminal, then run:
 
 ```sh
 npm ci
@@ -27,50 +20,39 @@ npm test
 npm start
 ```
 
-The current starter reports **26 passing tests and 0 failures**. Open the address printed by `npm start`, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the earlier server with **Ctrl+C** or run `PORT=3001 npm start` if that port is free. The local server uses SQLite and creates `.classroom/data.sqlite` automatically. The classroom sample works offline with Node 24.
+`npm test` reports **24 passing tests and 0 failures** (more as you add your own). Open the address `npm start` prints, normally `http://127.0.0.1:3000`. If port 3000 is busy, stop the other server with **Ctrl+C** or run `PORT=3001 npm start`. Your laptop keeps its accounts in `.classroom/data.sqlite`. The live link keeps them in the team's database, so accounts made on your laptop don't exist there.
 
-## Try the complete example
+## Try it with a friend (two windows)
 
-1. Click **Try private demo**. Keep the classroom catalog for your first search.
-2. Enter an interest such as `robotics`, save your preferences, and click **Suggest an event**. Open the explanation, rate the offer, then start a fresh round. Adding an event to your agenda and rating it are separate actions.
-3. Try a different weekday or attendance requirement. Use MIT or Stanford for real listings. A status message identifies the classroom sample when a live service is unavailable. **Export .ics** downloads your saved agenda.
+1. Open the app. Click **Create account**, pick a made-up nickname and a class-only password, and leave **Room code** empty. Click **Copy room code**.
+2. In a second window (a private window works), click **Create account** with a different nickname and paste the same room code.
+3. In one window, click **Add** on an event. Reload the other window: the event shows under **Friends' calendars** with your friend's nickname.
+4. Open **Room settings and activity** to see what people in the room did. To test a shared value, change the room choice and click **Save room choice**. The other window shows it without reloading.
 
-## Tuesday: test a shared room
+Use made-up nicknames only. People in your room can see your saved events. Nobody outside your room can.
 
-Your instructor hosts the team's live link (Vercel with a Neon database), so there is nothing to set up. To host it yourself, import the repository into Vercel with the **Other** framework preset, connect one Neon Postgres database, set `DATABASE_URL` as a server-side secret for **Production**, then redeploy. Keep credentials out of the public repo, browser code, screenshots and Build Log, and use fictional aliases and data.
+## Build your card across the week
 
-Open the live link twice: on two laptops, or on one laptop in a normal window and a private (incognito) window. Each window signs in separately. Working solo? Do both sides yourself, or ask your reviewer or instructor to join.
+Work on your own branch and open one pull request per day. Follow the [workshop instructions](exercises/README.md). Check your progress with:
 
-1. In the first window, select **Create account**, use a fictional alias and classroom-only password, and leave the room-code box empty to create a room. Copy the generated code; share it only with your partner or reviewer.
-2. In the second window, create **a separate** account on the same link using the same room code. Both open the shared room panel. The group can choose Arts, Science or Community.
-3. In the first window, change the room choice and click **Save room choice**. The second window shows the new value without refreshing; check the separate room activity list for the alias, action and time. Reverse roles and record three changes. Refresh and confirm the latest value still appears.
-4. Save an individual preference and sign in as a different learner. Individual inputs stay private. Room members can see the shared choice and general activity descriptions.
+```sh
+node exercises/check.mjs 1 first-choice
+```
 
-**Private demo** uses this browser tab and works for Day 1. On Day 2, use separate accounts in the same room on the Neon-backed deployment for the shared activity test. Each local server has its own SQLite file.
+Use your own feature ID and the day number (1–3). The check reports the first unfinished step. Run `npm test` before asking a teammate to review.
 
-## Build your feature across the week
-
-Pick a different feature for each teammate. This track has three starting points: `first-choice`, `online-plan`, `short-visit`. The feature files are in `src/features/`. Use one personal branch and pull request per day. Keep your own Build Log and demo the feature you changed.
-
-| Day | Your work | Evidence to keep |
-| --- | --- | --- |
-| Monday | Name your user. Make one visible, useful change to the feature they will use. | Your commit and reviewed pull request. |
-| Tuesday | Read the code behind your feature. Write a failing test, then implement one change that makes the user’s choice survive reload. Check a second alias and show room activity. | Your failing and passing test results and the partner review. |
-| Wednesday | Read the feedback code. Write a failing test, then make one change that connects feedback to the next suggestion. Hold the inputs fixed and try opposite ratings. Have a classmate try your feature without coaching. | Your failing and passing test results, the controlled comparison, and the partner review. |
-| Thursday | Demo your feature, adapt it to the new request, and explain one decision and one test. | Your pull request and test, one release tag for the team, and an app link or recording with run instructions. |
-
-Follow the [individual workshop instructions](exercises/README.md) and [database walkthrough](docs/storage.md). Use `node exercises/check.mjs 1 first-choice` for the first feature checkpoint. Substitute your feature ID and day number (1–3). These checks build on earlier days and report the first unfinished exercise. Run `npm test` again before asking your teammate to review.
+Every event on a card comes with three friend counts (all 0 when you're alone in the room): `friendsSaved` (friends who saved this event), `friendsBusy` (friends who saved a different event at the same time) and `friendsSimilar` (friends who saved a different event that shares a topic word, such as robotics).
 
 ## Where the pieces live
 
-| File | Role |
+| File | What it does |
 | --- | --- |
-| `public/index.html`, `public/track.mjs`, `public/track.css` | The track’s page, user interactions and appearance. |
-| `src/features/`, `public/student-feature.mjs` | Individual feature exercises and their interface. |
-| `src/track.mjs`, `src/bandit.mjs` | Track decisions and the contextual recommendation model. |
-| `src/service.mjs`, `src/storage.mjs` | Account sessions, room membership, saved records and action history. |
-| `server.mjs`, `api/classroom.mjs`, `vercel.json` | The local web server and the deployed API. |
+| `public/index.html`, `public/track.mjs`, `public/track.css` | The page: Events, My calendar, Friends' calendars. |
+| `public/student-feature.mjs`, `src/student-feature.mjs`, `src/features/` | The Student workshop and the three cards. |
+| `src/track.mjs` | Saving events, and the friend counts each card gets. |
+| `src/events.mjs`, `data/classroom-events.json` | The classroom sample events. |
+| `src/bandit.mjs` | The built-in learning that Good fit / Poor fit use. |
+| `src/service.mjs`, `src/storage.mjs` | Accounts, rooms, friends' calendars, saved data and room activity. |
+| `server.mjs`, `api/classroom.mjs`, `vercel.json` | The local server and the hosted version. |
 
-`src/event-feeds.mjs` reads two public event feeds and `data/classroom-events.json` supplies the repeatable classroom catalog.
-
-[Create a repository from a GitHub template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) · [Vercel Git deployment](https://vercel.com/docs/git) · [Connect Neon to Vercel](https://neon.com/docs/guides/vercel-overview)
+The hosted live link runs on Vercel with a Neon database (`DATABASE_URL`, kept only in Vercel). Your instructor runs it, so there is nothing to set up. See [how a save travels](docs/storage.md).
