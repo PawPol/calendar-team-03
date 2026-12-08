@@ -1,4 +1,4 @@
-// Connect each learner's card to its own storage, eligible options and feedback.
+// Connect each learner's card to its own storage, its list of events and feedback.
 import {studentCandidates} from './track.mjs';
 import * as feature0 from './features/first-choice.mjs';
 import * as feature1 from './features/online-plan.mjs';
@@ -22,11 +22,19 @@ export function shortlist(module, candidates) {
   return module.eligibleOptions(candidates).slice(0, 8);
 }
 
-export function studentView(state) {
-  const candidates = studentCandidates(state);
+// What a card sends to the browser for each event.
+const shown = ({id, label, friendsSaved, friendsBusy, friendsSimilar}) => ({id, label, friendsSaved, friendsBusy, friendsSimilar});
+
+// friends are the other people in my room (alias and saved events). They are never saved into my state.
+export function studentView(state, friends = []) {
+  const candidates = studentCandidates(state, friends);
   const cards = registry.map(({id, module}) => {
     const project = currentProject(state, id);
-    const options = shortlist(module, candidates).map(({id, label}) => ({id, label}));
+    const options = shortlist(module, candidates).map(shown);
+    // Keep showing my saved choice even if it no longer fits the card's list (for example a friend saved it).
+    const saved = project.choice && !options.some(option => option.id === project.choice) &&
+      candidates.find(option => option.id === project.choice);
+    if (saved) options.push(shown(saved));
     const offer = project.offer;
     return {
       id, title: module.title, question: module.question, options,
@@ -48,7 +56,7 @@ const defaultActivity = {
 };
 
 // Each feature file names the generic activity log messages for its own card.
-// Clearing a choice (saving No starting preference) uses clear:, then save:.
+// Clearing a choice (saving "Pick a plan") uses clear:, then save:.
 export function activityMessage(module, kind) {
   for (const key of kind === 'clear' ? ['clear', 'save'] : [kind]) {
     const text = module.activity?.[key];
@@ -57,17 +65,17 @@ export function activityMessage(module, kind) {
   return defaultActivity[kind === 'clear' ? 'save' : kind];
 }
 
-export function applyStudent(state, action, input = {}) {
+export function applyStudent(state, action, input = {}, friends = []) {
   const featureId = input.feature ?? 'first-choice';
   const entry = registry.find(item => item.id === featureId);
   if (!entry) throw new Error('Pick a workshop feature from this app.');
   const project = currentProject(state, featureId);
-  const options = shortlist(entry.module, studentCandidates(state));
+  const options = shortlist(entry.module, studentCandidates(state, friends));
   let activity;
   switch (action) {
     case 'student.save': {
-      if (input.choice !== '' && !options.some(option => option.id === input.choice)) {
-        throw new Error('Pick a currently available option or clear your choice.');
+      if (input.choice !== '' && input.choice !== project.choice && !options.some(option => option.id === input.choice)) {
+        throw new Error("Pick an event from your card's list, or clear your choice.");
       }
       entry.module.saveChoice(project, input.choice);
       activity = activityMessage(entry.module, input.choice === '' ? 'clear' : 'save');
@@ -75,7 +83,7 @@ export function applyStudent(state, action, input = {}) {
     }
     case 'student.suggest': {
       const top = entry.module.scoreChoices(options, project)[0];
-      if (!top) throw new Error('This card has no eligible options for the current settings.');
+      if (!top) throw new Error('This card has no events to suggest right now.');
       const decisionId = featureId + '-' + project.nextDecision++;
       project.offer = {
         decisionId, label: top.label,

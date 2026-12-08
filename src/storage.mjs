@@ -107,6 +107,10 @@ export async function connectStorage({ track, filename, databaseUrl, backend }) 
     async logout(tokenHash) {
       await db.one('DELETE FROM sprint_sessions WHERE token_hash=$1 AND track=$2', [tokenHash, track]);
     },
+    async roomMembers(room) {
+      return db.one('SELECT alias,alias_key,state FROM sprint_members WHERE track=$1 AND room=$2 ORDER BY alias_key',
+        [track, room]);
+    },
     async roomPick(room) {
       const [row] = await db.one('SELECT value,alias,at FROM sprint_room_picks WHERE track=$1 AND room=$2', [track, room]);
       return row ?? null;

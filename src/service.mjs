@@ -44,22 +44,25 @@ function validateAction(body) {
   if (!object(body.input ?? {})) reject(400, 'Send a JSON object for the action input.');
 }
 
-async function prepare(action, input) {
-  if (action.startsWith('student.') || !app.prepare) return input;
-  try { return await app.prepare(action, input); }
-  catch (error) { reject(400, error.message || 'Check the input and try again.'); }
-}
-
-function apply(state, action, input) {
+function apply(state, action, input, friends = []) {
   try {
-    const result = action.startsWith('student.') ? applyStudent(state, action, input) : app.apply(state, action, input);
+    const result = action.startsWith('student.') ? applyStudent(state, action, input, friends) : app.apply(state, action, input);
     return typeof result?.activity === 'string' ? result.activity.slice(0, 140) : '';
   } catch (error) {
     reject(400, error.message || 'Check the action and try again.');
   }
 }
 
-function toView(state) { return { ...app.view(state), student: studentView(state) }; }
+function toView(state, friends = []) { return { ...app.view(state), student: studentView(state, friends), friends }; }
+
+// Friends are the other people in the same room. Only their saved calendar events are shared.
+async function friendsOf(db, member) {
+  const rows = await db.roomMembers(member.room);
+  return rows.filter(row => row.alias_key !== member.alias_key).map(row => ({
+    alias: row.alias,
+    events: (JSON.parse(row.state).agenda ?? []).slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)),
+  }));
+}
 
 async function demo(mode, body) {
   const state = body.state ?? app.initialState();
@@ -68,8 +71,7 @@ async function demo(mode, body) {
     if (body.action === 'room.pick') reject(400, 'Shared choices require a classroom account.');
     if (body.action !== undefined) {
       validateAction(body);
-      const input = await prepare(body.action, body.input ?? {});
-      apply(state, body.action, input);
+      apply(state, body.action, body.input ?? {});
     }
     return { mode: mode === 'preview' ? 'preview' : 'demo', user: { alias: 'Demo', room: 'private preview' },
       view: toView(state), demoState: state, activity: [] };
@@ -107,9 +109,10 @@ export function createService(options = {}) {
   }
   async function snapshot(db, member) {
     if (!member) return { mode, user: null };
-    const [activity, roomPick] = await Promise.all([db.activity(member.room), db.roomPick(member.room)]);
+    const [activity, roomPick, friends] = await Promise.all([db.activity(member.room), db.roomPick(member.room),
+      friendsOf(db, member)]);
     return { mode, user: { alias: member.alias, room: member.room },
-      view: toView(JSON.parse(member.state)), activity, roomPick, roomOptions };
+      view: toView(JSON.parse(member.state), friends), activity, roomPick, roomOptions };
   }
   async function run(method, headers, body, secure, resultHeaders) {
     if (!['GET', 'POST'].includes(method)) {
@@ -169,8 +172,6 @@ export function createService(options = {}) {
     }
     const input = body.input ?? {};
     const fingerprint = digest(JSON.stringify([body.action, input]));
-    let prepared;
-    let hasPrepared = false;
     for (let attempt = 0; attempt < 12; attempt++) {
       if (!member) reject(401, 'Sign in again to save this change.');
       const receipt = await db.receipt(member, body.requestId);
@@ -180,12 +181,9 @@ export function createService(options = {}) {
       }
       const groupUpdate = body.action === 'room.pick';
       if (groupUpdate && !roomOptions.includes(input.value)) reject(400, 'Choose a listed classroom option.');
-      if (!hasPrepared) {
-        prepared = groupUpdate ? input : await prepare(body.action, input);
-        hasPrepared = true;
-      }
       const state = JSON.parse(member.state);
-      const activity = groupUpdate ? 'Updated the shared room choice' : apply(state, body.action, prepared);
+      const friends = body.action.startsWith('student.') ? await friendsOf(db, member) : [];
+      const activity = groupUpdate ? 'Updated the shared room choice' : apply(state, body.action, input, friends);
       const saved = await db.commit(member, state, body.requestId, fingerprint, activity, new Date(clock()).toISOString(),
         groupUpdate ? input.value : undefined);
       member = await db.member(tokenHash, clock());
