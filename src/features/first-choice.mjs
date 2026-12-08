@@ -8,13 +8,16 @@ export const question = 'Which eligible event would you like to start with?';
 
 // Tuesday: the activity log under Room settings and activity shows these messages
 // with your alias and the time. Keep every message generic: never name the option a user picked.
-// You can add one more, such as suggest: (Suggest for me) or clear: (saving No starting preference),
+// You can add one more, such as suggest: (Suggest for me) or clear: (saving "Pick a plan"),
 // and test it.
 export const activity = {
   save: 'Saved a starting choice on a workshop event card.',
   rate: 'Rated a suggestion on a workshop event card.',
 };
 
+// Each option is one event: {id, label, ...} plus three friend counts from my room, all 0 when I'm alone:
+// friendsSaved (friends who saved this event), friendsBusy (friends who saved a different event at the
+// same time) and friendsSimilar (friends who saved a different event that shares a topic word).
 export function eligibleOptions(options) {
   return options;
 }

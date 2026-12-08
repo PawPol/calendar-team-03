@@ -70,7 +70,7 @@ test('a workshop suggestion is issued only for the requested feature and account
 
 test('invalid actions cannot manufacture a workshop rating or preference', () => {
   const state = practiceState();
-  assert.throws(() => applyStudent(state, 'student.save', {choice:'missing-option'}), /available/);
+  assert.throws(() => applyStudent(state, 'student.save', {choice:'missing-option'}), /list/);
   assert.throws(() => applyStudent(state, 'student.suggest', {feature:'__proto__'}), /feature/);
   assert.throws(() => applyStudent(state, 'student.rate', {decisionId:'made-up',reward:1}), /displayed/);
   applyStudent(state, 'student.suggest', {feature:keys[1]});

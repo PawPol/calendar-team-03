@@ -69,23 +69,23 @@ export function boot({ render }) {
     <section class="class-entry" aria-labelledby="class-intro">
       <div class="class-welcome">
         <div>
-          <h2 id="class-intro">Open your workspace</h2>
+          <h2 id="class-intro">Join your friends</h2>
           <p id="class-intro-copy">Checking the app connection…</p>
         </div>
         <div class="class-actions">
-          <button type="button" id="class-demo" class="class-primary" disabled>Try private demo</button>
-          <button type="button" id="class-open-register" aria-controls="class-form" hidden>Create account</button>
+          <button type="button" id="class-demo" class="class-primary" disabled hidden>Try it without an account</button>
+          <button type="button" id="class-open-register" class="class-primary" aria-controls="class-form" hidden>Create account</button>
           <button type="button" id="class-open-login" aria-controls="class-form" hidden>Sign in</button>
           <button type="button" id="class-retry" hidden>Retry connection</button>
         </div>
       </div>
       <form id="class-form" hidden>
-        <h3 id="class-form-title">Create a classroom account</h3>
+        <h3 id="class-form-title">Create an account</h3>
         <div class="class-fields">
-          <label>Classroom alias<input id="class-alias" name="alias" autocomplete="username" required
-            minlength="2" maxlength="24" pattern="(?:[A-Za-z0-9_]|-){2,24}" placeholder="e.g. blue-lab"
+          <label>Nickname<input id="class-alias" name="alias" autocomplete="username" required
+            minlength="2" maxlength="24" pattern="(?:[A-Za-z0-9_]|-){2,24}" placeholder="e.g. blue-fox"
             title="Use 2–24 letters, numbers, underscores or hyphens."></label>
-          <label>Classroom password<input id="class-password" name="password" type="password" required
+          <label>Password<input id="class-password" name="password" type="password" required
             minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters"></label>
           <label>Room code<input id="class-room" name="room" type="text" minlength="4" maxlength="32" pattern="(?:[A-Za-z0-9]|-){4,32}" title="Use 4–32 letters, numbers or hyphens."
             autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="class-room-hint"></label>
@@ -101,14 +101,12 @@ export function boot({ render }) {
       <div class="class-bar">
         <p id="class-session" tabindex="-1"></p>
         <div class="class-actions">
+          <button type="button" id="class-copy-room" hidden>Copy room code</button>
           <button type="button" id="class-logout">Sign out</button>
         </div>
       </div>
       <details id="class-activity" hidden>
         <summary>Room settings and activity <span id="class-activity-count"></span></summary>
-        <div class="class-room-share">
-          <button type="button" id="class-copy-room" hidden>Copy room code</button>
-        </div>
         <form id="class-room-pick" hidden aria-labelledby="class-room-pick-title">
           <div>
             <h3 id="class-room-pick-title">Shared room choice</h3>
@@ -186,6 +184,8 @@ export function boot({ render }) {
 
   function syncControls() {
     demoButton.disabled = authBusy || !hosting;
+    // Accounts and rooms are the point of this app. The no-account demo only shows where no database is connected.
+    demoButton.hidden = hosting !== 'preview';
     registerButton.disabled = authBusy;
     loginButton.disabled = authBusy;
     submitButton.disabled = authBusy;
@@ -215,10 +215,10 @@ export function boot({ render }) {
     registerButton.hidden = loginButton.hidden = !hosting || hosting === 'preview';
     retryButton.hidden = Boolean(hosting);
     el('#class-intro-copy').textContent = hosting === 'preview'
-      ? 'Try the app privately in this tab. Shared workspaces become available when a database is connected.'
+      ? 'This copy has no database yet, so rooms are off. You can still try it in this tab.'
       : hosting
-        ? 'Try a private demo, or use a class account to keep your work and share room activity.'
-        : 'The classroom service could not be reached.';
+        ? 'New here? Create an account. Back again? Sign in.'
+        : 'The app could not be reached.';
     syncControls();
     if (previous) document.dispatchEvent(new CustomEvent('classroom:signout', {bubbles:true}));
   }
@@ -368,14 +368,14 @@ export function boot({ render }) {
     formMode = mode;
     form.hidden = false;
     const creating = mode === 'register';
-    el('#class-form-title').textContent = creating ? 'Create a classroom account' : 'Sign in to your room';
+    el('#class-form-title').textContent = creating ? 'Create an account' : 'Sign in to your room';
     submitButton.textContent = creating ? 'Create account' : 'Sign in';
     el('#class-password').autocomplete = creating ? 'new-password' : 'current-password';
     el('#class-room').required = !creating;
-    el('#class-room').placeholder = creating ? 'Partner’s code or leave blank' : 'Your saved room code';
+    el('#class-room').placeholder = creating ? 'A friend’s code, or leave blank' : 'Your room code';
     el('#class-room-hint').textContent = creating
-      ? 'Use a made-up alias and a classroom-only password. Enter your partner’s room code to join them. Leave it blank to create a new room.'
-      : 'Use the same room code, alias and classroom password you registered with.';
+      ? 'Use a made-up nickname and a password just for class. Enter a friend’s room code to join their room. Leave it blank to start a new room.'
+      : 'Use the same room code, nickname and password you signed up with.';
     registerButton.setAttribute('aria-expanded', String(creating));
     loginButton.setAttribute('aria-expanded', String(!creating));
     message();
@@ -447,7 +447,7 @@ export function boot({ render }) {
     if (!account) return;
     try {
       await navigator.clipboard.writeText(account.room);
-      message('Room code copied. Share it with your project partners.');
+      message('Room code copied. Send it to your friends so they can join.');
     } catch { message('Your room code is ' + account.room + '.'); }
   });
   signoutButton.addEventListener('click', () => authenticate(async () => {

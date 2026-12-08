@@ -1,7 +1,7 @@
 {
   "name": "event-calendar-starter",
   "version": "1.0.0",
-  "description": "A student-built event discovery site that learns from feedback.",
+  "description": "Plans with Friends: a calendar where friends in one room see each other's saved events.",
   "private": true,
   "type": "module",
   "engines": {

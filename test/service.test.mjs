@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { createService } from '../src/service.mjs';
 
 const password = 'fictional-classroom-pass';
-const testInput = description => ({ description });
-const testAction = 'profile';
-const readExample = view => view.profile.description;
+// Adding an event to my calendar is a saved action that shows in the room activity.
+const events = ['open-bench', 'sensor', 'art', 'constellation', 'sound', 'robotics-film'];
+const testInput = name => ({ id: 'sample:' + name });
+const readExample = view => view.agenda.map(e => e.id.replace('sample:', '')).join(',');
 
 function request(service, body, cookie = '', extraHeaders = {}) {
   return service.handle({ method: body ? 'POST' : 'GET', body, headers: {
@@ -21,9 +22,9 @@ async function account(service, alias, room, op = 'register') {
   assert.match(response.headers['Set-Cookie'], /HttpOnly/);
   return response.headers['Set-Cookie'].split(';')[0];
 }
-const action = (id, text) => ({ op: 'act', requestId: id, action: testAction, input: testInput(text) });
+const action = (id, name, kind = 'save') => ({ op: 'act', requestId: id, action: kind, input: testInput(name) });
 
-test('two classroom devices see one shared action, private profiles survive restart, rooms stay separate', async t => {
+test('two classroom devices see one shared action, saved calendars survive restart, rooms stay separate', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'classroom-store-'));
   const env = { CLASSROOM_DB: join(dir, 'room.sqlite') };
   let service = createService({ env });
@@ -31,29 +32,30 @@ test('two classroom devices see one shared action, private profiles survive rest
   const alice = await account(service, 'Orchid', 'TEAM-77');
   const ben = await account(service, 'Cobalt', 'team-77');
   const visitor = await account(service, 'Cobalt', 'TEAM-88');
-  const packet = action('test-action-0001', 'private instrument settings');
+  const packet = action('test-action-0001', 'art');
   const pair = await Promise.all([request(service, packet, alice), request(service, packet, alice)]);
   assert.deepEqual(pair.map(r => r.status), [200, 200]);
   const mine = await request(service, undefined, alice);
-  assert.equal(readExample(mine.data.view), 'private instrument settings');
+  assert.equal(readExample(mine.data.view), 'art');
   const peer = await request(service, undefined, ben);
   assert.equal(peer.data.activity.length, 1);
   assert.equal(peer.data.activity[0].alias, 'Orchid');
   assert.match(peer.data.activity[0].at, /^\d{4}-/);
   assert.ok(peer.data.activity[0].action);
-  assert.ok(!JSON.stringify(peer.data).includes('private instrument settings'));
+  assert.deepEqual(peer.data.view.friends, [{ alias: 'Orchid', events: [peer.data.view.events[2]] }]);
   assert.equal((await request(service, undefined, visitor)).data.activity.length, 0);
-  const other = action('test-action-0001', 'different inputs');
+  assert.deepEqual((await request(service, undefined, visitor)).data.view.friends, []);
+  const other = action('test-action-0001', 'sensor');
   assert.equal((await request(service, other, alice)).status, 409);
   assert.equal((await request(service, { ...packet, requestId: 'x' }, alice)).status, 400);
   assert.equal((await request(service, packet)).status, 401);
   await service.close();
   service = createService({ env });
-  assert.equal(readExample((await request(service, undefined, alice)).data.view), 'private instrument settings');
+  assert.equal(readExample((await request(service, undefined, alice)).data.view), 'art');
   assert.equal((await request(service, { op: 'logout' }, alice)).status, 200);
   assert.equal((await request(service, undefined, alice)).data.user, null);
   const renewed = await account(service, 'orchid', 'TEAM-77', 'login');
-  assert.equal(readExample((await request(service, undefined, renewed)).data.view), 'private instrument settings');
+  assert.equal(readExample((await request(service, undefined, renewed)).data.view), 'art');
   assert.equal((await request(service, { op: 'login', room: 'TEAM-77', alias: 'Orchid', password:'incorrect-pass' })).status, 401);
 });
 
@@ -61,15 +63,15 @@ test('concurrent saves have ordered unique room history and reject foreign origi
   const service = createService({ env: { CLASSROOM_DB: ':memory:' } });
   t.after(() => service.close());
   const cookie = await account(service, 'Fern', 'CLASS-ABCD');
-  const packets = Array.from({ length: 6 }, (_, i) => action('concurrent-test-' + i, 'change ' + i));
+  const packets = events.map((name, i) => action('concurrent-test-' + i, name));
   const outcomes = await Promise.all(packets.map(p => request(service, p, cookie)));
   assert.ok(outcomes.every(r => r.status === 200), JSON.stringify(outcomes.map(r => r.status)));
   const activity = (await request(service, undefined, cookie)).data.activity;
   assert.equal(activity.length, packets.length);
   const ids = activity.map(row => Number(row.id));
   assert.deepEqual(ids, [...new Set(ids)].sort((a, b) => a-b));
-  assert.equal((await request(service, action('untrusted-origin', 'secret'), cookie, { origin:'https://elsewhere.invalid' })).status, 403);
-  assert.equal((await request(service, action('untrusted-format', 'secret'), cookie, { 'content-type':'text/plain' })).status, 415);
+  assert.equal((await request(service, action('untrusted-origin', 'art'), cookie, { origin:'https://elsewhere.invalid' })).status, 403);
+  assert.equal((await request(service, action('untrusted-format', 'art'), cookie, { 'content-type':'text/plain' })).status, 415);
   assert.equal((await request(service, undefined, cookie)).data.activity.length, packets.length);
 });
 
@@ -78,13 +80,13 @@ test('Monday hosted preview works before a database is connected and never creat
   t.after(() => service.close());
   assert.deepEqual((await request(service)).data, { mode:'preview', user:null });
   assert.equal((await request(service, { op:'register', alias:'Fern', room:'ROOM-1', password })).status, 503);
-  const demo = await request(service, { op:'demo', action:testAction, input:testInput('private practice') });
+  const demo = await request(service, { op:'demo', action:'save', input:testInput('art') });
   assert.equal(demo.status, 200, JSON.stringify(demo.data));
   assert.ok(!demo.headers['Set-Cookie']);
   const replay = await request(service, { op:'demo', state:demo.data.demoState });
-  assert.equal(readExample(replay.data.view), 'private practice');
+  assert.equal(readExample(replay.data.view), 'art');
   assert.deepEqual(replay.data.activity, []);
-  assert.notEqual(readExample((await request(service, { op:'demo' })).data.view), 'private practice');
+  assert.notEqual(readExample((await request(service, { op:'demo' })).data.view), 'art');
 });
 
 test('a shared choice stays visible across accounts even after its history entry rolls off the page', async t => {
@@ -107,7 +109,7 @@ test('a shared choice stays visible across accounts even after its history entry
   assert.equal((await request(service, { ...packet, input:{value:'private free text'}, requestId:'bad-pick-01' }, peer)).status, 400);
   assert.equal((await request(service, { op:'demo', action:'room.pick', input:{value} })).status, 400);
   for (let n=0; n<61; n++) {
-    const changed = await request(service, action('scroll-away-' + n, 'change ' + n), peer);
+    const changed = await request(service, action('scroll-away-' + n, 'art', n % 2 ? 'remove' : 'save'), peer);
     assert.equal(changed.status, 200);
   }
   const fresh = (await request(service, undefined, first)).data;
