@@ -1,0 +1,231 @@
+/* Skins: the looks you can pick at the top of the page (public/skin.js).
+   Looks only: colors, fonts and a bit of motion. They work with Light and Dark mode.
+   Labels, buttons and the Student workshop cards are not touched.
+   "Classic" turns all of this off and shows the plain look. */
+/* The look picker in the top bar (public/skin.js fills it). */
+.skin-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-left: auto; }
+.skin-label { margin-right: .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; opacity: .85; }
+.skin-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.25rem;
+  padding: .2rem .7rem .2rem .25rem;
+  border: 2px solid var(--skin-pick-edge, rgb(255 255 255 / .22));
+  border-radius: 999px;
+  background: var(--skin-pick-bg, rgb(0 0 0 / .25));
+  color: inherit;
+  font: 750 .8rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.skin-choice:hover { border-color: var(--skin-pick-on, #fff); }
+.skin-choice[aria-pressed='true'] { border-color: var(--skin-pick-on, #fff); background: var(--skin-pick-bg-on, rgb(255 255 255 / .18)); }
+.skin-dot { width: 1.45rem; height: 1.45rem; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55); }
+@media (max-width: 44rem) {
+  .skin-name { display: none; }
+  .skin-choice { padding: .2rem; }
+}
+.skin-picker { margin-left: 0; color: var(--ink); }
+.skin-choice { --skin-pick-bg: var(--paper); --skin-pick-edge: var(--line); --skin-pick-on: var(--focus); --skin-pick-bg-on: var(--blue-tint); }
+@media (max-width: 30rem) {
+  .skin-picker { grid-area: 3 / 1 / auto / -1; }
+}
+
+:root:not([data-skin="classic"]) {
+  /* Party (the first skin), light mode */
+  --canvas: #fff6fb;
+  --paper: #ffffff;
+  --line: #f1dcea;
+  --cobalt: #7c3aed;
+  --cobalt-dark: #6d28d9;
+  --cobalt-hover: #6d28d9;
+  --focus: #7c3aed;
+  --blue-tint: #f3e8ff;
+  --feature: #fdf4ff;
+  --feature-line: #f0abfc;
+  --hero-blue: #7c3aed;
+  --hero: linear-gradient(135deg, #7c3aed, #ec4899 55%, #f97316);
+  --dots: rgb(236 72 153 / .10);
+  --chip-1: #ec4899;
+  --chip-2: #8b5cf6;
+  --chip-3: #f97316;
+  --chip-4: #06b6d4;
+  --top-1: #ec4899;
+  --top-2: #8b5cf6;
+  --top-3: #f97316;
+  --added: #16a34a;
+  --shadow: 0 10px 30px rgb(124 58 237 / .10);
+  --hero-emoji: '🎉';
+  --fun-font: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+}
+:root:not([data-skin="classic"])[data-theme='dark'] {
+  --canvas: #140b22;
+  --paper: #1e1233;
+  --field: #190f2b;
+  --line: #3b2758;
+  --cobalt: #a855f7;
+  --cobalt-dark: #e9d5ff;
+  --cobalt-hover: #9333ea;
+  --focus: #d8b4fe;
+  --blue-tint: #3b2160;
+  --feature: #2a1844;
+  --feature-line: #6b3fa0;
+  --dots: rgb(236 72 153 / .08);
+  --shadow: 0 10px 30px rgb(0 0 0 / .35);
+}
+:root:not([data-skin="classic"]) body {
+  background: radial-gradient(var(--dots) 1.3px, transparent 1.5px) 0 0 / 18px 18px, var(--canvas);
+  background-attachment: fixed;
+}
+:root:not([data-skin="classic"]) .mast { background: color-mix(in srgb, var(--canvas) 88%, transparent); backdrop-filter: blur(8px); }
+:root:not([data-skin="classic"]) .app-name { font-family: var(--fun-font); font-size: 1.15rem; font-weight: 600; }
+:root:not([data-skin="classic"]) .app-mark { background: var(--hero); }
+
+/* The welcome box */
+:root:not([data-skin="classic"]) .intro { border: 0; background: var(--hero); box-shadow: var(--shadow); }
+:root:not([data-skin="classic"]) .intro h1 { font-family: var(--fun-font); font-weight: 650; letter-spacing: -.02em; }
+:root:not([data-skin="classic"]) .hero-art { position: relative; mix-blend-mode: luminosity; opacity: .9; }
+:root:not([data-skin="classic"]) .intro-copy { position: relative; }
+:root:not([data-skin="classic"]) .intro-copy::after {
+  content: var(--hero-emoji) / '';
+  position: absolute;
+  top: .8rem;
+  right: 1rem;
+  font-size: 2.6rem;
+  animation: fun-bob 3s ease-in-out infinite;
+}
+@keyframes fun-bob { 50% { transform: translateY(-8px) rotate(8deg); } }
+/* When signed in, the title is a colorful word */
+:root:not([data-skin="classic"]) body:has(#app:not([hidden])) .intro h1 {
+  width: fit-content;
+  background: var(--hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root:not([data-skin="classic"]) body:has(#app:not([hidden])) .intro-copy::after { display: none; }
+
+/* Rounder, friendlier boxes */
+:root:not([data-skin="classic"]) #classroom .class-entry,
+:root:not([data-skin="classic"]) #classroom .class-member,
+:root:not([data-skin="classic"]) .section { border-radius: 1.2rem; box-shadow: var(--shadow); }
+:root:not([data-skin="classic"]) #classroom button.class-primary { border: 0; border-radius: 999px; background: var(--hero); color: #fff; }
+:root:not([data-skin="classic"]) .section h2,
+:root:not([data-skin="classic"]) .student-build summary { font-family: var(--fun-font); font-weight: 600; letter-spacing: -.01em; }
+:root:not([data-skin="classic"]) .section h2 { font-size: clamp(1.35rem, 2.6vw, 1.7rem); }
+:root:not([data-skin="classic"]) .catalog-panel { border-top: 6px solid var(--top-1); }
+:root:not([data-skin="classic"]) .agenda-panel { border-top: 6px solid var(--top-2); }
+:root:not([data-skin="classic"]) .friends-panel { border-top: 6px solid var(--top-3); }
+:root:not([data-skin="classic"]) .student-build { border: 2px solid var(--feature-line); background: linear-gradient(160deg, var(--feature), var(--paper)); }
+
+/* Buttons: round pills */
+:root:not([data-skin="classic"]) #app button { border-radius: 999px; }
+:root:not([data-skin="classic"]) #app .primary,
+:root:not([data-skin="classic"]) #app #student-suggest { border: 0; background: var(--hero); color: #fff; }
+:root:not([data-skin="classic"]) #app .primary:hover:not(:disabled),
+:root:not([data-skin="classic"]) #app #student-suggest:hover:not(:disabled) { background: var(--hero); color: #fff; filter: brightness(1.08); }
+:root:not([data-skin="classic"]) #app .event > button:not(:disabled) { border-color: var(--cobalt); color: var(--cobalt-dark); font-weight: 750; }
+:root:not([data-skin="classic"]) #app .event > button:not(:disabled):hover { background: var(--cobalt); color: #fff; }
+:root:not([data-skin="classic"]) #app .event > button:disabled { border-color: var(--added); background: color-mix(in srgb, var(--added) 14%, transparent); color: var(--added); opacity: 1; }
+:root:not([data-skin="classic"]) #app select { border-radius: .8rem; }
+
+/* Colorful date chips, one color after another */
+:root:not([data-skin="classic"]) .stamp { border-radius: .9rem; background: var(--chip-1); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--chip-1) 55%, #000); }
+:root:not([data-skin="classic"]) .event:nth-child(4n + 2) .stamp { background: var(--chip-2); box-shadow: 0 4px 0 color-mix(in srgb, var(--chip-2) 55%, #000); }
+:root:not([data-skin="classic"]) .event:nth-child(4n + 3) .stamp { background: var(--chip-3); box-shadow: 0 4px 0 color-mix(in srgb, var(--chip-3) 55%, #000); }
+:root:not([data-skin="classic"]) .event:nth-child(4n + 4) .stamp { background: var(--chip-4); box-shadow: 0 4px 0 color-mix(in srgb, var(--chip-4) 55%, #000); }
+:root:not([data-skin="classic"]) .stamp span { opacity: .9; }
+:root:not([data-skin="classic"]) .event h3 { font-family: var(--fun-font); font-weight: 600; font-size: 1.15rem; }
+
+/* My calendar and friends */
+:root:not([data-skin="classic"]) .mini { padding-left: .8rem; border-left: 4px solid var(--top-2); border-top: 0; margin-top: .55rem; border-radius: .2rem; }
+:root:not([data-skin="classic"]) .friend strong { display: inline-block; padding: .1rem .65rem; border-radius: 999px; background: var(--blue-tint); color: var(--cobalt-dark); }
+:root:not([data-skin="classic"]) #track-status:not(:empty) { border-radius: .8rem; border-inline-start-width: .35rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-skin="classic"]) .intro-copy::after { animation: none; }
+}
+
+/* Ocean: blues and teals */
+:root[data-skin='ocean'] {
+  --canvas: #f0fbff;
+  --line: #cfe8f2;
+  --cobalt: #0284c7;
+  --cobalt-dark: #0369a1;
+  --cobalt-hover: #0369a1;
+  --focus: #0284c7;
+  --blue-tint: #e0f2fe;
+  --feature: #ecfeff;
+  --feature-line: #67e8f9;
+  --hero: linear-gradient(135deg, #0369a1, #0ea5e9 50%, #14b8a6);
+  --dots: rgb(14 165 233 / .10);
+  --chip-1: #0ea5e9;
+  --chip-2: #14b8a6;
+  --chip-3: #6366f1;
+  --chip-4: #0891b2;
+  --top-1: #0ea5e9;
+  --top-2: #14b8a6;
+  --top-3: #6366f1;
+  --shadow: 0 10px 30px rgb(2 132 199 / .10);
+  --hero-emoji: '🌊';
+}
+:root[data-skin='ocean'][data-theme='dark'] {
+  --canvas: #04161f;
+  --paper: #0a2230;
+  --field: #071c27;
+  --line: #17425a;
+  --cobalt: #0ea5e9;
+  --cobalt-dark: #bae6fd;
+  --cobalt-hover: #0284c7;
+  --focus: #7dd3fc;
+  --blue-tint: #0c3b52;
+  --feature: #0b2b3b;
+  --feature-line: #1f6f8b;
+  --dots: rgb(14 165 233 / .08);
+  --shadow: 0 10px 30px rgb(0 0 0 / .35);
+}
+
+/* Sunset: warm reds, oranges and gold */
+:root[data-skin='sunset'] {
+  --canvas: #fff8f1;
+  --line: #f6dcc8;
+  --cobalt: #e11d48;
+  --cobalt-dark: #be123c;
+  --cobalt-hover: #be123c;
+  --focus: #e11d48;
+  --blue-tint: #ffe4e6;
+  --feature: #fff7ed;
+  --feature-line: #fdba74;
+  --hero: linear-gradient(135deg, #be123c, #f43f5e 40%, #f97316 75%, #f59e0b);
+  --dots: rgb(249 115 22 / .10);
+  --chip-1: #f43f5e;
+  --chip-2: #f97316;
+  --chip-3: #d97706;
+  --chip-4: #db2777;
+  --top-1: #f43f5e;
+  --top-2: #f97316;
+  --top-3: #f59e0b;
+  --shadow: 0 10px 30px rgb(225 29 72 / .10);
+  --hero-emoji: '🌅';
+}
+:root[data-skin='sunset'][data-theme='dark'] {
+  --canvas: #1a0b0c;
+  --paper: #261214;
+  --field: #200f11;
+  --line: #4a2327;
+  --cobalt: #f43f5e;
+  --cobalt-dark: #fecdd3;
+  --cobalt-hover: #e11d48;
+  --focus: #fda4af;
+  --blue-tint: #4c1d24;
+  --feature: #331619;
+  --feature-line: #8a3a2c;
+  --dots: rgb(249 115 22 / .07);
+  --shadow: 0 10px 30px rgb(0 0 0 / .35);
+}
+
+/* Signed in, the top bar also has the section links: show just the color dots there on narrower screens. */
+@media (max-width: 88rem) {
+  body:has(#app:not([hidden])) .skin-name { display: none; }
+  body:has(#app:not([hidden])) .skin-choice { padding: .2rem; }
+}
