@@ -5,10 +5,10 @@ if (root) mountWorkshop(root);
 
 function mountWorkshop(root) {
   root.innerHTML = `
-    <details class="section student-build">
-      <summary><strong>Student workshop</strong> · My event projects</summary>
-      <p class="note">Choose the feature you own. Each card starts with a suggestion. Build its save action on Tuesday and connect ratings on Wednesday.</p>
-      <label for="student-project">My feature</label>
+    <details class="section student-build" open>
+      <summary><strong>Student workshop</strong></summary>
+      <p class="note">Pick your card.</p>
+      <label for="student-project">My card</label>
       <select id="student-project"></select>
       <h3 id="student-title"></h3>
       <label for="student-choice" id="student-question"></label>
@@ -52,7 +52,7 @@ function mountWorkshop(root) {
     const optionsKey = JSON.stringify(card.options);
     if (optionsKey !== lastChoices || changedCard) {
       const draft = field.value;
-      field.replaceChildren(new Option('No starting preference', ''));
+      field.replaceChildren(new Option('Pick a plan', ''));
       for (const option of card.options) field.add(new Option(option.label, option.id));
       field.value = !changedCard && card.options.some(option => option.id === draft) ? draft : card.choice;
       lastChoices = optionsKey;
@@ -63,8 +63,8 @@ function mountWorkshop(root) {
     lastSaved = card.choice;
     const offer = card.offer;
     root.querySelector('#student-result').textContent = offer
-      ? `Your suggestion: ${offer.label}. Learned adjustment: ${Number.isFinite(offer.learned) ? offer.learned.toFixed(2) : 'not reported'}. Recorded ratings: ${card.count}.`
-      : 'Ask for a suggestion to see which option the card would try first.';
+      ? `Suggested: ${offer.label}`
+      : '';
     root.querySelector('#student-votes').hidden = !offer;
     root.querySelector('#student-up').setAttribute('aria-pressed', String(offer?.reward === 1));
     root.querySelector('#student-down').setAttribute('aria-pressed', String(offer?.reward === -1));
@@ -92,12 +92,16 @@ function mountWorkshop(root) {
 
   picker.addEventListener('change', renderCard);
   root.querySelector('#student-save').addEventListener('click', () =>
-    run('student.save', {choice: field.value}, 'Starting choice saved.'));
-  root.querySelector('#student-suggest').addEventListener('click', () =>
-    run('student.suggest', {}, 'A suggestion is ready.'));
+    run('student.save', {choice: field.value}, field.value ? 'Saved.' : 'Cleared.'));
+  root.querySelector('#student-suggest').addEventListener('click', async () => {
+    await run('student.suggest', {}, '');
+    // Put the suggestion in the list, so Save my choice saves it.
+    const id = current?.offer?.id;
+    if (id && current.options.some(option => option.id === id)) field.value = id;
+  });
   for (const [id, reward] of [['student-up', 1], ['student-down', -1]]) {
     root.querySelector('#' + id).addEventListener('click', () => {
-      if (current?.offer) run('student.rate', {decisionId: current.offer.decisionId, reward}, 'Rating saved. Ask for another suggestion to see what this card learned.');
+      if (current?.offer) run('student.rate', {decisionId: current.offer.decisionId, reward}, 'Thanks! Click Suggest for me for a new idea.');
     });
   }
 
@@ -111,7 +115,7 @@ function mountWorkshop(root) {
     root.querySelector('#student-question').textContent = '';
     root.querySelector('#student-result').textContent = '';
     root.querySelector('#student-votes').hidden = true;
-    root.querySelector('details').open = false;
+    root.querySelector('details').open = true;
   }
 
   window.addEventListener('classroom:view', event => {
