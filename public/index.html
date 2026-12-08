@@ -8,8 +8,13 @@
   <meta name="theme-color" content="#f7f5ef">
   <title>Plans with Friends</title>
   <script src="/theme.js"></script>
+  <script src="/skin.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="/classroom.css">
   <link rel="stylesheet" href="/track.css">
+  <link rel="stylesheet" href="/skins.css">
   <script type="module" src="/track.mjs"></script>
   <script type="module" src="/student-feature.mjs"></script>
 </head>
@@ -24,6 +29,7 @@
           <a href="#agenda-title">My calendar</a>
           <a href="#friends-title">Friends</a>
         </nav>
+        <div id="skin-picker" class="skin-picker" role="group" aria-label="Pick a look"></div>
         <button type="button" id="theme-toggle" aria-label="Switch to dark mode">
           <span class="theme-icon" aria-hidden="true">☾</span>
           <span class="theme-name" aria-hidden="true">Dark</span>

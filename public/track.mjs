@@ -1,8 +1,10 @@
 import { boot } from './classroom.mjs';
+import { burst } from './fun.mjs';
 
 const $ = id => document.getElementById(id);
 const formats = { online:'Online', inperson:'In person', hybrid:'Hybrid' };
 let state, busy = false;
+let addedFrom = null; // where the last Add was clicked, for a little party
 
 function element(tag, content, cls) {
   const node = document.createElement(tag);
@@ -35,7 +37,7 @@ function row(event, added) {
   if (event.topics?.length) body.append(element('p', event.topics.join(' · '), 'small'));
   const add = added
     ? button('Added ✓', () => {}, {disabled:true})
-    : button('Add', () => act('save', {id:event.id}));
+    : button('Add', (click) => { addedFrom = click.currentTarget.getBoundingClientRect(); act('save', {id:event.id}); });
   add.setAttribute('aria-label', (added ? 'Already in my calendar: ' : 'Add to my calendar: ') + event.title);
   article.append(stamp, body, add);
   return article;
@@ -70,7 +72,11 @@ async function act(action, input, message) {
   if (busy) return;
   busy = true;
   $('track-status').textContent = '';
-  try { await api.act(action, input); $('track-status').textContent = message ?? ''; }
+  try {
+    await api.act(action, input);
+    $('track-status').textContent = message ?? '';
+    if (action === 'save') burst(addedFrom, ['🎉', '🥳', '✨', '🎈']);
+  }
   catch (err) { $('track-status').textContent = err.message || 'That change could not be saved. Try again.'; }
   finally { busy = false; }
 }
