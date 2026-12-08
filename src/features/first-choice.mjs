@@ -4,7 +4,7 @@ import {rank} from '../bandit.mjs';
 // Monday: adapt this title and question for someone making a first plan.
 // Both are visible in the app's workshop section. Ask your partner what they mean.
 export const title = 'My event suggestion';
-export const question = 'Which event would you like to start with?';
+export const question = 'Which eligible event would you like to start with?';
 
 // Tuesday: the activity log under Room settings and activity shows these messages
 // with your alias and the time. Keep every message generic: never name the option a user picked.

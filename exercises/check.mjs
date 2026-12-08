@@ -7,7 +7,7 @@ import {withPracticeEvents} from './practice-events.mjs';
 const original = {
   "first-choice": [
     "My event suggestion",
-    "Which event would you like to start with?"
+    "Which eligible event would you like to start with?"
   ],
   "online-plan": [
     "My online plan",
