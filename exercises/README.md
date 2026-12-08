@@ -22,7 +22,7 @@ The app sends the chosen event ID to `student.save`. Implement `saveChoice` to s
 
 1. Pick an event, click **Save my choice**, reload, then change it and clear it. Sign in with a second account (a private window works) and check that it has its own blank choice.
 2. With two windows in the same room, save in one and watch **Room settings and activity** update by itself in the other. To test a shared value too, use **Save room choice**: your friend should see the new room choice appear without reloading. Your card's choice stays private.
-3. Run `node exercises/check.mjs 2 FEATURE` (it includes Monday's check). Add one test that fails before your change and passes after it.
+3. Run `node exercises/check.mjs 2 FEATURE` (it includes Monday's check). Add one test that fails before your change and passes after it. Put it in its own file, `test/FEATURE.test.mjs` (such as `test/first-choice.test.mjs`), so the three of you never edit the same test file and your pull requests merge without conflicts.
 
 ## Wednesday · Make ratings change the next suggestion
 
